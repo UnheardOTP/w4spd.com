@@ -1,6 +1,6 @@
 FROM python:3.12-slim
 
-COPY server.py /app/server.py
+COPY server.py my-w4spd-contact.xml /app/
 RUN chmod -R a+rX /app
 USER nobody
 

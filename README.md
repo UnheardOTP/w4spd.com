@@ -39,16 +39,14 @@ To build and run on the server by hand instead, copy this folder there and run
 
 ## Contact form
 
-The form is emailed to you through Gmail. Your address and password stay in a
-`.env` file on the server, never in the website or this repository.
+The form is emailed to you through Gmail. Your address and password stay on the
+server, never in the website or this repository.
 
 1. In your Google Account, turn on 2-Step Verification, then create an app
    password at <https://myaccount.google.com/apppasswords>.
-2. On the server, create `/mnt/user/appdata/w4spd.com/.env` from
-   `.env.example`, fill in the three values without quotes, and run
-   `chmod 600` on it.
-
-   Then run the workflow again (Actions tab > Deploy w4spd.com > Run workflow).
+2. On the Unraid Docker page, click the `w4spd-contact` icon, choose **Edit**,
+   fill in the Gmail address, app password and delivery address, and click
+   **Apply**. Later deploys keep these values.
 
 3. Send yourself a test message from the site. If it doesn't arrive, run
    `docker logs w4spd-contact`.

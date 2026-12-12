@@ -87,18 +87,24 @@ jobs:
 
             docker network inspect w4spd-net >/dev/null 2>&1 || docker network create w4spd-net
 
-            # The contact form's mail settings live only on the server (see .env.example)
-            ENV_FILE=/mnt/user/appdata/w4spd.com/.env
-            if [ -f "$ENV_FILE" ]; then
-              ENV_ARG="--env-file $ENV_FILE"
-            else
-              ENV_ARG=""
-              echo "No $ENV_FILE: the site will run, but the contact form cannot send."
-            fi
+            # Mail settings are typed into the Unraid Docker page; carry them over to the new container
+            SETTINGS="$(mktemp)"
+            trap 'rm -rf "$DOCKER_CONFIG" "$SETTINGS"' EXIT
+            docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' w4spd-contact 2>/dev/null \
+              | grep -E '^(SMTP_[A-Z]+|CONTACT_TO)=.' > "$SETTINGS" || true
 
             docker rm -f w4spd-contact >/dev/null 2>&1 || true
             docker run -d --name w4spd-contact --network w4spd-net --restart unless-stopped \
-              --label net.unraid.docker.managed=dockerman $ENV_ARG ghcr.io/unheardotp/w4spd-contact:latest
+              --label net.unraid.docker.managed=dockerman --env-file "$SETTINGS" ghcr.io/unheardotp/w4spd-contact:latest
+
+            # First deploy only: add the Unraid template that gives the container its settings fields.
+            # It is never overwritten, because Unraid saves what you type into it.
+            TEMPLATES=/boot/config/plugins/dockerMan/templates-user
+            if [ -d "$TEMPLATES" ] && [ ! -f "$TEMPLATES/my-w4spd-contact.xml" ]; then
+              docker cp w4spd-contact:/app/my-w4spd-contact.xml "$TEMPLATES/"
+              echo "Added the w4spd-contact template."
+            fi
+            grep -q '^SMTP_PASSWORD=' "$SETTINGS" || echo "Contact form not set up: edit w4spd-contact on the Unraid Docker page."
 
             docker rm -f w4spd-site >/dev/null 2>&1 || true
             docker run -d --name w4spd-site --network w4spd-net --restart unless-stopped -p 8088:80 \
