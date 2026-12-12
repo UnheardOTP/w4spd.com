@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>W4SPD · Amateur Radio</title>
+<meta name="description" content="W4SPD amateur radio: HamSDR, an ADS-B flight map, and LoRa mesh tinkering with MeshCore and Meshtastic.">
+<meta property="og:title" content="W4SPD · Amateur Radio">
+<meta property="og:description" content="Software-defined radio, ADS-B and LoRa mesh projects.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://w4spd.com/">
+<meta property="og:image" content="https://w4spd.com/img/hamsdr.jpg">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="#top">W4SPD</a>
+  <nav aria-label="Sections">
+    <a href="#about">About</a>
+    <a href="#projects">Projects</a>
+    <a href="#mesh">Mesh</a>
+    <a href="#contact">Contact</a>
+  </nav>
+  <span class="clock" title="Coordinated Universal Time"><span id="utc">--:--:--</span> UTC</span>
+</header>
+
+<div class="hero" id="top">
+  <canvas id="waterfall" aria-hidden="true"></canvas>
+  <div class="hero-text">
+    <p class="location">Amateur radio in North Georgia, grid EM74</p>
+    <h1>W4SPD</h1>
+    <p class="morse" aria-label="W4SPD in Morse code">·−− ····− ··· ·−−· −··</p>
+    <p class="lede">I write radio software and tinker with low-power mesh networks. This is where I share what I'm working on.</p>
+    <p class="actions">
+      <a class="btn primary" href="#projects">See the projects</a>
+      <button class="btn" type="button" id="play">▶ Hear my call in CW</button>
+    </p>
+  </div>
+</div>
+
+<main id="main">
+
+<section id="about">
+  <h2>About me</h2>
+  <div class="split">
+    <div>
+      <p>Hi, I'm W4SPD. I like the side of the hobby where radio meets software: receivers, decoders, maps and little radios that pass messages to each other.</p>
+      <p class="todo">Your story goes here: your name, how you got into radio, when you were licensed, and what you enjoy on the air.</p>
+    </div>
+    <dl class="station">
+      <div><dt>Callsign</dt><dd>W4SPD</dd></div>
+      <div><dt>QTH</dt><dd>North Georgia</dd></div>
+      <div><dt>Grid</dt><dd>EM74</dd></div>
+      <div><dt>License class</dt><dd class="todo">To fill in</dd></div>
+      <div><dt>Rigs</dt><dd class="todo">To fill in</dd></div>
+      <div><dt>Antennas</dt><dd class="todo">To fill in</dd></div>
+      <div><dt>Favorite bands / modes</dt><dd class="todo">To fill in</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="projects">
+  <h2>Projects</h2>
+
+  <article class="project">
+    <figure>
+      <a href="img/hamsdr.jpg"><img src="img/hamsdr.jpg" width="1493" height="441" loading="lazy"
+        alt="HamSDR tuned to 7.074 MHz, showing the S-meter, band buttons, spectrum, band plan and waterfall"></a>
+      <figcaption>HamSDR on 40 m, running against its built-in band simulator.</figcaption>
+    </figure>
+    <div class="project-text">
+      <h3>HamSDR</h3>
+      <p class="status">In development</p>
+      <p>A receive-only SDR console for amateur radio, built for the SDRplay RSP family. It's in the spirit of HDSDR, but organized around how hams operate rather than general scanning.</p>
+      <ul>
+        <li>Band buttons with per-band memory, US and IARU Region 1 band plans, and license-class awareness</li>
+        <li>Adaptive CW decoder with speed readout</li>
+        <li>Neural noise reduction for voice, plus noise blanker, notch and AGC</li>
+        <li>OmniRig rig control, so it can act as a panadapter for a transceiver</li>
+        <li>ADIF logbook and audio recording</li>
+      </ul>
+      <p class="built">Built with Python, PySide6 and ONNX.</p>
+    </div>
+  </article>
+
+  <article class="project">
+    <figure class="wide-crop">
+      <a href="img/adsb-kiosk.jpg"><img src="img/adsb-kiosk.jpg" width="1280" height="720" loading="lazy"
+        alt="Full-screen flight map of north Georgia with aircraft labels and a ticker of recent flights"></a>
+      <figcaption>Demo mode with simulated traffic around Atlanta. Map © OpenStreetMap contributors.</figcaption>
+    </figure>
+    <div class="project-text">
+      <h3>ADS-B Kiosk</h3>
+      <p class="status">Early but working</p>
+      <p>A lightweight, full-screen live flight map for a wall display, fed by your own ADS-B receiver. It's light enough for a Raspberry Pi 3 and also runs in Docker.</p>
+      <ul>
+        <li>Aircraft drawn by type and colored by altitude or speed</li>
+        <li>Scrolling ticker of recent flights with routes</li>
+        <li>Alerts for emergency squawks, overhead passes and a watchlist</li>
+        <li>Weather radar, airports, range rings and receiver coverage outline</li>
+      </ul>
+      <p class="built">Built with Python and Leaflet.</p>
+    </div>
+  </article>
+</section>
+
+<section id="mesh">
+  <h2>LoRa mesh</h2>
+  <p class="intro">LoRa radios trade speed for range: short text messages can travel a long way on very little power. Link a few together and you have a network that needs no internet or cell service. I've been experimenting with two firmware projects.</p>
+  <div class="cards">
+    <article class="card">
+      <h3>Meshtastic</h3>
+      <p>Open-source mesh messaging where nodes rebroadcast what they hear. Easy to start with: flash a board, pair your phone and go.</p>
+      <p class="todo">Your setup: hardware, node names, where they live, and what you've learned.</p>
+    </article>
+    <article class="card">
+      <h3>MeshCore</h3>
+      <p>A lean mesh firmware built around dedicated repeaters and learned routes, which keeps airtime down as a network grows.</p>
+      <p class="todo">Your setup: repeaters, companions, coverage you've reached.</p>
+    </article>
+    <article class="card">
+      <h3>Field notes</h3>
+      <p>Antenna swaps, solar builds, range tests and the odd surprise.</p>
+      <p class="todo">A photo and a paragraph per experiment would look great here.</p>
+    </article>
+  </div>
+</section>
+
+<section id="contact">
+  <h2>Get in touch</h2>
+  <p>Heard me on the air, or want to talk SDR or mesh? My QRZ page is the best place to find me.</p>
+  <p class="actions"><a class="btn primary" href="https://www.qrz.com/db/W4SPD" rel="noopener">W4SPD on QRZ</a></p>
+</section>
+
+</main>
+
+<footer>
+  <p>73 de W4SPD</p>
+</footer>
+</body>
+</html>

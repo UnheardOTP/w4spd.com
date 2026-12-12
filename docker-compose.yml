@@ -1,0 +1,10 @@
+services:
+  w4spd:
+    build: .
+    image: w4spd-site:latest
+    container_name: w4spd-site
+    ports:
+      - "8088:80"   # change 8088 if something else already uses it
+    restart: unless-stopped
+    labels:
+      net.unraid.docker.webui: "http://[IP]:[PORT:80]/"
