@@ -64,6 +64,18 @@ which are free for PWSweather station owners.
 It stays hidden without keys or when the last reading is over 3 hours
 old. Readings are cached for 10 minutes.
 
+## Visitor statistics
+
+[GoatCounter](https://www.goatcounter.com/) runs as `w4spd-stats`. It sets no
+cookies and leaves out bots. The page reports to it through the site itself
+(`/count`); the dashboard is only on port 8089 of the server.
+
+The first time, open `http://<unraid-ip>:8089`, and create the site with your
+email, a password and the domain `w4spd.com`. Don't forward that port or add it
+to the proxy.
+
+The database is in `/mnt/user/appdata/w4spd-stats`.
+
 ## Preview on your PC
 
 The contact form only sends when running in Docker.

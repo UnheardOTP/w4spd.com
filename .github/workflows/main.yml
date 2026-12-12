@@ -84,6 +84,7 @@ jobs:
             echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
             docker pull ghcr.io/unheardotp/w4spd-site:latest
             docker pull ghcr.io/unheardotp/w4spd-contact:latest
+            docker pull arp242/goatcounter:2.7
 
             docker network inspect w4spd-net >/dev/null 2>&1 || docker network create w4spd-net
 
@@ -115,6 +116,20 @@ jobs:
               echo "Added the weather fields to the w4spd-contact template."
             fi
             grep -q '^SMTP_PASSWORD=' "$SETTINGS" || echo "Contact form not set up: edit w4spd-contact on the Unraid Docker page."
+
+            # Visitor counter (GoatCounter). Its database is kept in appdata, owned by the image's own user.
+            STATS=/mnt/user/appdata/w4spd-stats
+            if [ ! -d "$STATS" ]; then
+              mkdir -p "$STATS"
+              OWNER="$(docker run --rm --entrypoint sh arp242/goatcounter:2.7 -c 'echo "$(id -u):$(id -g)"')"
+              chown "$OWNER" "$STATS"
+            fi
+            docker rm -f w4spd-stats >/dev/null 2>&1 || true
+            docker run -d --name w4spd-stats --network w4spd-net --restart unless-stopped -p 8089:8080 \
+              -v "$STATS":/home/goatcounter/goatcounter-data \
+              --label net.unraid.docker.managed=dockerman \
+              --label net.unraid.docker.webui='http://[IP]:[PORT:8080]/' \
+              arp242/goatcounter:2.7
 
             docker rm -f w4spd-site >/dev/null 2>&1 || true
             docker run -d --name w4spd-site --network w4spd-net --restart unless-stopped -p 8088:80 \

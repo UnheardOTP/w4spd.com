@@ -26,6 +26,15 @@ docker run -d \
   $ENV_FILE \
   w4spd-contact:latest
 
+docker rm -f w4spd-stats >/dev/null 2>&1 || true
+docker run -d \
+  --name w4spd-stats \
+  --restart unless-stopped \
+  --network w4spd-net \
+  -p 8089:8080 \
+  -v w4spd-stats:/home/goatcounter/goatcounter-data \
+  arp242/goatcounter:2.7
+
 docker rm -f w4spd-site >/dev/null 2>&1 || true
 docker run -d \
   --name w4spd-site \
