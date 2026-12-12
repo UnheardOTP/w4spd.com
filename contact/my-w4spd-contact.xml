@@ -5,9 +5,11 @@
   <Network>w4spd-net</Network>
   <Shell>sh</Shell>
   <Privileged>false</Privileged>
-  <Overview>Emails the w4spd.com contact form through Gmail. Fill in the fields below and click Apply.</Overview>
+  <Overview>Emails the w4spd.com contact form through Gmail and relays the weather station. Fill in the fields below and click Apply.</Overview>
   <ExtraParams>--restart=unless-stopped</ExtraParams>
   <Config Name="Gmail address" Target="SMTP_USER" Default="" Mode="" Description="The Gmail account that sends the messages" Type="Variable" Display="always" Required="true" Mask="false"></Config>
   <Config Name="Gmail app password" Target="SMTP_PASSWORD" Default="" Mode="" Description="From myaccount.google.com/apppasswords" Type="Variable" Display="always" Required="true" Mask="true"></Config>
   <Config Name="Deliver to" Target="CONTACT_TO" Default="" Mode="" Description="Where messages arrive. Empty means the Gmail address above." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Xweather client ID" Target="WX_CLIENT_ID" Default="" Mode="" Description="For the weather readings. Free for PWSweather station owners." Type="Variable" Display="always" Required="false" Mask="false"></Config>
+  <Config Name="Xweather client secret" Target="WX_CLIENT_SECRET" Default="" Mode="" Description="Goes with the client ID" Type="Variable" Display="always" Required="false" Mask="true"></Config>
 </Container>

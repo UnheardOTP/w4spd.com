@@ -78,6 +78,12 @@ footer { width: min(100% - 2rem, 68rem); margin: 3rem auto 0; border-top: 1px so
 }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
 
+/* weather station */
+.readings { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0; border-top: 2px solid var(--line); padding-top: 1rem; }
+.readings dt { color: var(--muted); font-size: .85rem; }
+.readings dd { margin: 0; font: 700 1.6rem var(--mono); }
+.source { color: var(--muted); font-size: .85rem; }
+
 /* contact form */
 .linkish { font: inherit; color: var(--link); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
 

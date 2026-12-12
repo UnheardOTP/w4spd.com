@@ -51,6 +51,19 @@ server, never in the website or this repository.
 3. Send yourself a test message from the site. If it doesn't arrive, run
    `docker logs w4spd-contact`.
 
+## Weather station
+
+The page shows readings from the W4SPDWX station when it has Xweather API keys,
+which are free for PWSweather station owners.
+
+1. Sign up from <https://www.pwsweather.com/contributor-plan/> and create an
+   application to get a client ID and secret.
+2. On the Unraid Docker page, edit `w4spd-contact`, enter both and click
+   **Apply**.
+
+The section stays hidden without keys or when the last reading is over 3 hours
+old. Readings are cached for 10 minutes.
+
 ## Preview on your PC
 
 The contact form only sends when running in Docker.

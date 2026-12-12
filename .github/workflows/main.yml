@@ -91,7 +91,7 @@ jobs:
             SETTINGS="$(mktemp)"
             trap 'rm -rf "$DOCKER_CONFIG" "$SETTINGS"' EXIT
             docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' w4spd-contact 2>/dev/null \
-              | grep -E '^(SMTP_[A-Z]+|CONTACT_TO)=.' > "$SETTINGS" || true
+              | grep -E '^((SMTP|WX)_[A-Z_]+|CONTACT_TO)=.' > "$SETTINGS" || true
 
             docker rm -f w4spd-contact >/dev/null 2>&1 || true
             docker run -d --name w4spd-contact --network w4spd-net --restart unless-stopped \
@@ -103,6 +103,16 @@ jobs:
             if [ -d "$TEMPLATES" ] && [ ! -f "$TEMPLATES/my-w4spd-contact.xml" ]; then
               docker cp w4spd-contact:/app/my-w4spd-contact.xml "$TEMPLATES/"
               echo "Added the w4spd-contact template."
+            fi
+            # Add fields introduced since the template was installed, leaving what you typed alone
+            XML="$TEMPLATES/my-w4spd-contact.xml"
+            if [ -f "$XML" ] && ! grep -q 'Target="WX_CLIENT_ID"' "$XML"; then
+              docker cp w4spd-contact:/app/my-w4spd-contact.xml "$SETTINGS.xml"
+              grep 'Target="WX_' "$SETTINGS.xml" > "$SETTINGS.new"
+              awk -v add="$SETTINGS.new" '/<\/Container>/ { while ((getline line < add) > 0) print line } { print }' "$XML" > "$SETTINGS.merged" \
+                && cp "$SETTINGS.merged" "$XML"
+              rm -f "$SETTINGS.xml" "$SETTINGS.new" "$SETTINGS.merged"
+              echo "Added the weather fields to the w4spd-contact template."
             fi
             grep -q '^SMTP_PASSWORD=' "$SETTINGS" || echo "Contact form not set up: edit w4spd-contact on the Unraid Docker page."
 
