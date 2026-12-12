@@ -110,7 +110,6 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   var link = document.getElementById('wx');
   if (!link) return;
   var readings = document.getElementById('wx-readings');
-  var credit = document.getElementById('wx-credit');
   async function load() {
     var w = null;
     try {
@@ -118,7 +117,7 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
       if (response.status === 200) w = await response.json();
     } catch (e) { /* offline or no service: leave it hidden */ }
     var show = !!w && typeof w.tempF === 'number';
-    link.hidden = credit.hidden = !show;
+    link.hidden = !show;
     if (!show) return;
     readings.textContent = Math.round(w.tempF) + '\u00b0F';
     link.title = 'My station as of ' +
