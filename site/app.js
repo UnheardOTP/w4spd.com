@@ -72,36 +72,41 @@ setInterval(tick, 1000);
   }
 })();
 
-// Play the callsign as audible CW
-(() => {
-  const button = document.getElementById("play");
-  const units = keying("W4SPD");
-  const unit = 1.2 / 18; // seconds per unit at 18 WPM
-  let audio = null;
+// Leave the video paused for visitors who ask for less motion.
+if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.querySelectorAll('video[autoplay]').forEach(function (v) {
+    v.removeAttribute('autoplay');
+    v.pause();
+  });
+}
 
-  button.addEventListener("click", async () => {
-    audio = audio || new AudioContext();
-    await audio.resume();
+// Contact form: send it to the small mail service and say how it went.
+(function () {
+  var form = document.getElementById('contact-form');
+  if (!form) return;
+  var status = document.getElementById('contact-status');
+  var button = form.querySelector('button');
+  form.addEventListener('submit', async function (event) {
+    event.preventDefault();
     button.disabled = true;
-
-    const osc = audio.createOscillator();
-    const gain = audio.createGain();
-    osc.frequency.value = 650;
-    gain.gain.value = 0;
-    osc.connect(gain).connect(audio.destination);
-
-    const start = audio.currentTime + 0.05;
-    let was = 0;
-    units.forEach((on, i) => {
-      if (on !== was) {
-        // short ramp so the keying doesn't click
-        gain.gain.setValueAtTime(was * 0.2, start + i * unit);
-        gain.gain.linearRampToValueAtTime(on * 0.2, start + i * unit + 0.006);
-        was = on;
-      }
-    });
-    osc.start(start);
-    osc.stop(start + units.length * unit);
-    osc.onended = () => { button.disabled = false; };
+    status.textContent = 'Sending\u2026';
+    var code = 0;
+    try {
+      var response = await fetch('/api/contact', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(Object.fromEntries(new FormData(form)))
+      });
+      code = response.status;
+    } catch (e) { /* offline: handled below */ }
+    button.disabled = false;
+    if (code === 200) {
+      form.reset();
+      status.textContent = 'Message sent.';
+    } else if (code === 429) {
+      status.textContent = 'Too many messages just now. Please try again later.';
+    } else {
+      status.textContent = 'That didn\u2019t send. Please try again later, or reach me through QRZ.';
+    }
   });
 })();

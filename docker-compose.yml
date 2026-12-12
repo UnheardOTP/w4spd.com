@@ -8,3 +8,12 @@ services:
     restart: unless-stopped
     labels:
       net.unraid.docker.webui: "http://[IP]:[PORT:80]/"
+
+  contact:
+    build: ./contact
+    image: w4spd-contact:latest
+    container_name: w4spd-contact
+    env_file:
+      - path: .env        # mail settings; see .env.example
+        required: false
+    restart: unless-stopped
