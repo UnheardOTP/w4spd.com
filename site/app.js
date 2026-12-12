@@ -19,12 +19,6 @@ function keying(text) {
   return units;
 }
 
-// UTC clock
-const utc = document.getElementById("utc");
-const tick = () => { utc.textContent = new Date().toISOString().slice(11, 19); };
-tick();
-setInterval(tick, 1000);
-
 // Decorative waterfall: noise, a few wandering signals, and one station sending CW.
 (() => {
   const canvas = document.getElementById("waterfall");
@@ -111,38 +105,24 @@ if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
   });
 })();
 
-// Home weather station. The section stays hidden unless there are fresh readings.
+// Home weather station, in the top bar. Stays hidden unless there are fresh readings.
 (function () {
-  var section = document.getElementById('weather');
-  if (!section) return;
-  var list = document.getElementById('readings');
-  function has(v) { return typeof v === 'number'; }
+  var link = document.getElementById('wx');
+  if (!link) return;
+  var readings = document.getElementById('wx-readings');
+  var credit = document.getElementById('wx-credit');
   async function load() {
     var w = null;
     try {
       var response = await fetch('/api/weather');
       if (response.status === 200) w = await response.json();
     } catch (e) { /* offline or no service: leave it hidden */ }
-    if (!w) { section.hidden = true; return; }
-    var rows = [];
-    if (has(w.tempF)) rows.push(['Temperature', Math.round(w.tempF) + '\u00b0F']);
-    if (has(w.humidity)) rows.push(['Humidity', Math.round(w.humidity) + '%']);
-    if (has(w.dewpointF)) rows.push(['Dew point', Math.round(w.dewpointF) + '\u00b0F']);
-    if (has(w.windSpeedMPH)) {
-      var wind = w.windSpeedMPH < 1 ? 'Calm' : (w.windDir || '') + ' ' + Math.round(w.windSpeedMPH) + ' mph';
-      if (has(w.windGustMPH) && w.windGustMPH > w.windSpeedMPH + 2) wind += ', gusts ' + Math.round(w.windGustMPH);
-      rows.push(['Wind', wind.trim()]);
-    }
-    if (has(w.pressureIN)) rows.push(['Pressure', w.pressureIN.toFixed(2) + ' inHg']);
-    list.replaceChildren(...rows.map(function (row) {
-      var item = document.createElement('div');
-      item.appendChild(document.createElement('dt')).textContent = row[0];
-      item.appendChild(document.createElement('dd')).textContent = row[1];
-      return item;
-    }));
-    document.getElementById('weather-time').textContent = 'As of ' +
-      new Date(w.timestamp * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }) + '.';
-    section.hidden = !rows.length;
+    var show = !!w && typeof w.tempF === 'number';
+    link.hidden = credit.hidden = !show;
+    if (!show) return;
+    readings.textContent = Math.round(w.tempF) + '\u00b0F';
+    link.title = 'My station as of ' +
+      new Date(w.timestamp * 1000).toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZoneName: 'short' });
   }
   load();
   setInterval(function () { if (!document.hidden) load(); }, 600000);

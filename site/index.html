@@ -23,7 +23,7 @@
     <a href="#projects">Projects</a>
     <a href="#contact">Contact</a>
   </nav>
-  <span class="clock" title="Coordinated Universal Time"><span id="utc">--:--:--</span> UTC</span>
+  <a class="wx" id="wx" href="https://www.pwsweather.com/station/pws/w4spdwx" rel="noopener" hidden>QTH WX <span id="wx-readings"></span></a>
 </header>
 
 <div class="hero" id="top">
@@ -72,12 +72,6 @@
   </article>
 </section>
 
-<section id="weather" hidden>
-  <h2>Weather at my station</h2>
-  <dl class="readings" id="readings"></dl>
-  <p class="source"><span id="weather-time"></span> Data from <a href="https://www.xweather.com/" rel="noopener">Xweather</a>. <a href="https://www.pwsweather.com/station/pws/w4spdwx" rel="noopener">W4SPDWX on PWSweather</a>.</p>
-</section>
-
 <section id="contact">
   <h2>Contact</h2>
   <details class="contact">
@@ -98,7 +92,7 @@
 </main>
 
 <footer>
-  <p>73 de W4SPD</p>
+  <p>73 de W4SPD<span id="wx-credit" hidden> · Weather data from <a href="https://www.xweather.com/" rel="noopener">Xweather</a></span></p>
 </footer>
 </body>
 </html>
