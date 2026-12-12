@@ -9,29 +9,33 @@ contact/             contact form mail service
 .env.example         mail settings for the contact form
 Dockerfile           nginx:stable-alpine + the site
 nginx.conf           caching, security headers, 404
-deploy.sh            build and run on Unraid
+deploy.sh            build and run by hand on the server
+.github/workflows/   build and deploy on every push
 docker-compose.yml   alternative, for the Compose Manager plugin
 ```
 
-## Put it on Unraid
+## Deploying
 
-1. Copy this folder to the server, for example to `\\TOWER\appdata\w4spd.com`
-   (use your server's name).
-2. In the Unraid web terminal:
+Pushing to `main` runs `.github/workflows/main.yml`. It builds both images,
+pushes them to GitHub's container registry, connects to the server over
+Tailscale and restarts the `w4spd-site` (port 8088) and `w4spd-contact`
+containers.
 
-   ```sh
-   cd /mnt/user/appdata/w4spd.com
-   sh deploy.sh
-   ```
+The repository needs these Actions secrets (Settings > Secrets and variables >
+Actions):
 
-3. Open `http://<unraid-ip>:8088`.
+| Secret | What it is |
+| --- | --- |
+| `TS_OAUTH_CLIENT_ID`, `TS_OAUTH_SECRET` | Tailscale OAuth client allowed to use `tag:ci` |
+| `SERVER_HOST` | the server's Tailscale name or IP |
+| `SERVER_USER`, `SERVER_PASSWORD` | SSH login for the server |
 
-If port 8088 is taken: `PORT=9000 sh deploy.sh`.
+On Unraid, turn on "Preserve user defined networks" under Settings > Docker
+(with Docker stopped), so the network the two containers share survives a
+restart.
 
-After editing the site, copy the files over again and re-run `sh deploy.sh`.
-
-With the Compose Manager plugin you can use `docker compose up -d --build` instead.
-Pick one method; both create containers called `w4spd-site` and `w4spd-contact`.
+To build and run on the server by hand instead, copy this folder there and run
+`sh deploy.sh`, or `docker compose up -d --build`.
 
 ## Contact form
 
@@ -40,14 +44,11 @@ The form is emailed to you through Gmail. Your address and password stay in a
 
 1. In your Google Account, turn on 2-Step Verification, then create an app
    password at <https://myaccount.google.com/apppasswords>.
-2. On the server, in this folder:
+2. On the server, create `/mnt/user/appdata/w4spd.com/.env` from
+   `.env.example`, fill in the three values without quotes, and run
+   `chmod 600` on it.
 
-   ```sh
-   cp .env.example .env
-   nano .env          # fill in the three values, without quotes
-   chmod 600 .env
-   sh deploy.sh
-   ```
+   Then run the workflow again (Actions tab > Deploy w4spd.com > Run workflow).
 
 3. Send yourself a test message from the site. If it doesn't arrive, run
    `docker logs w4spd-contact`.

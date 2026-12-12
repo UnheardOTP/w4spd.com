@@ -1,0 +1,109 @@
+name: Deploy w4spd.com
+
+on:
+  push:
+    branches:
+      - main   # run this when you push to main
+  workflow_dispatch:   # or start it by hand from the Actions tab
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push the website image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          tags: ghcr.io/unheardotp/w4spd-site:latest
+          cache-from: type=gha,scope=site
+          cache-to: type=gha,mode=max,scope=site
+
+      - name: Build and push the contact form image
+        uses: docker/build-push-action@v6
+        with:
+          context: contact
+          push: true
+          tags: ghcr.io/unheardotp/w4spd-contact:latest
+          cache-from: type=gha,scope=contact
+          cache-to: type=gha,mode=max,scope=contact
+
+  deploy:
+    needs: build-and-push
+    runs-on: ubuntu-latest
+    permissions:
+      packages: read
+
+    steps:
+      - name: Connect to Tailscale
+        uses: tailscale/github-action@v2
+        with:
+          oauth-client-id: ${{ secrets.TS_OAUTH_CLIENT_ID }}
+          oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
+          tags: tag:ci
+
+      - name: SSH into server and deploy
+        uses: appleboy/ssh-action@v0.1.10
+        env:
+          GHCR_USER: ${{ github.actor }}
+          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          host: ${{ secrets.SERVER_HOST }}
+          username: ${{ secrets.SERVER_USER }}
+          password: ${{ secrets.SERVER_PASSWORD }}
+          port: 22
+          envs: GHCR_USER,GHCR_TOKEN
+          script: |
+            set -e
+            echo "=== STARTING DEPLOYMENT ==="
+
+            # Sign in with a throwaway config, so the server's own registry login is left alone
+            export DOCKER_CONFIG="$(mktemp -d)"
+            trap 'rm -rf "$DOCKER_CONFIG"' EXIT
+            echo "$GHCR_TOKEN" | docker login ghcr.io -u "$GHCR_USER" --password-stdin
+            docker pull ghcr.io/unheardotp/w4spd-site:latest
+            docker pull ghcr.io/unheardotp/w4spd-contact:latest
+
+            docker network inspect w4spd-net >/dev/null 2>&1 || docker network create w4spd-net
+
+            # The contact form's mail settings live only on the server (see .env.example)
+            ENV_FILE=/mnt/user/appdata/w4spd.com/.env
+            if [ -f "$ENV_FILE" ]; then
+              ENV_ARG="--env-file $ENV_FILE"
+            else
+              ENV_ARG=""
+              echo "No $ENV_FILE: the site will run, but the contact form cannot send."
+            fi
+
+            docker rm -f w4spd-contact >/dev/null 2>&1 || true
+            docker run -d --name w4spd-contact --network w4spd-net --restart unless-stopped \
+              --label net.unraid.docker.managed=dockerman $ENV_ARG ghcr.io/unheardotp/w4spd-contact:latest
+
+            docker rm -f w4spd-site >/dev/null 2>&1 || true
+            docker run -d --name w4spd-site --network w4spd-net --restart unless-stopped -p 8088:80 \
+              --label net.unraid.docker.managed=dockerman \
+              --label net.unraid.docker.webui='http://[IP]:[PORT:80]/' \
+              ghcr.io/unheardotp/w4spd-site:latest
+
+            echo "=== DEPLOYMENT COMPLETED ==="
